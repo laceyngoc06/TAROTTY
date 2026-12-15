@@ -863,16 +863,55 @@ button:active:not(:disabled) {
 .celtic-table-surface {
   position: relative;
   overflow: hidden;
-  background-color: var(--surface-obsidian);
-  background-image: linear-gradient(rgba(18, 15, 13, 0.68), rgba(16, 14, 12, 0.78)),
+  --cloth-bg: #181614;
+  --cloth-tint-top: rgba(18, 15, 13, 0.68);
+  --cloth-tint-bottom: rgba(16, 14, 12, 0.8);
+  --cloth-border: rgba(197, 155, 92, 0.34);
+  --cloth-glow: rgba(197, 155, 92, 0.14);
+  background-color: var(--cloth-bg);
+  background-image: radial-gradient(circle at 50% 35%, var(--cloth-glow), transparent 64%),
+    linear-gradient(var(--cloth-tint-top), var(--cloth-tint-bottom)),
     url('../assets/images/celtic_cross_linen.jpg');
   background-size: cover;
   background-position: center;
-  border: 1px solid rgba(197, 155, 92, 0.32);
+  border: 1px solid var(--cloth-border);
   border-radius: var(--radius-lg);
   padding: 20px 22px 28px;
   color: var(--ink-on-dark);
-  box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.45);
+  box-shadow: inset 0 0 64px rgba(0, 0, 0, 0.48);
+  transition: background-color 420ms var(--ease-settle), border-color 360ms var(--ease-settle);
+}
+
+.celtic-table-surface[data-cloth='obsidian'] {
+  --cloth-bg: #181614;
+  --cloth-tint-top: rgba(20, 17, 15, 0.66);
+  --cloth-tint-bottom: rgba(13, 11, 10, 0.84);
+  --cloth-border: rgba(197, 155, 92, 0.36);
+  --cloth-glow: rgba(212, 169, 96, 0.14);
+}
+
+.celtic-table-surface[data-cloth='burgundy'] {
+  --cloth-bg: #351118;
+  --cloth-tint-top: rgba(74, 17, 29, 0.72);
+  --cloth-tint-bottom: rgba(34, 9, 15, 0.86);
+  --cloth-border: rgba(218, 173, 104, 0.42);
+  --cloth-glow: rgba(226, 164, 110, 0.16);
+}
+
+.celtic-table-surface[data-cloth='indigo'] {
+  --cloth-bg: #121b33;
+  --cloth-tint-top: rgba(20, 31, 66, 0.72);
+  --cloth-tint-bottom: rgba(10, 15, 35, 0.86);
+  --cloth-border: rgba(196, 172, 112, 0.38);
+  --cloth-glow: rgba(154, 178, 236, 0.15);
+}
+
+.celtic-table-surface[data-cloth='emerald'] {
+  --cloth-bg: #10261e;
+  --cloth-tint-top: rgba(18, 49, 37, 0.72);
+  --cloth-tint-bottom: rgba(10, 28, 21, 0.86);
+  --cloth-border: rgba(204, 170, 106, 0.4);
+  --cloth-glow: rgba(164, 212, 168, 0.12);
 }
 
 .gold-dust-canvas {
@@ -886,17 +925,560 @@ button:active:not(:disabled) {
 
 .table-status-bar {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 12px 16px;
   padding-bottom: 16px;
   margin-bottom: 20px;
   border-bottom: 1px solid var(--border-dark-hairline);
   font-size: 0.83rem;
   color: var(--ink-on-dark-muted);
+}
+
+.table-status-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.table-legend-text {
+  font-size: 0.78rem;
+  color: rgba(235, 224, 206, 0.68);
+}
+
+.cloth-theme-switcher {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.cloth-switcher-label {
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  color: rgba(235, 224, 206, 0.72);
+  white-space: nowrap;
+}
+
+.cloth-swatch-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px;
+  border-radius: var(--radius-sm);
+  background-color: rgba(12, 10, 9, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.cloth-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  padding: 3px 10px;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  background: transparent;
+  color: rgba(242, 234, 220, 0.78);
+  font-size: 0.78rem;
+  font-weight: 500;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: background-color 180ms var(--ease-settle), border-color 180ms var(--ease-settle),
+    color 180ms var(--ease-settle);
+}
+
+.cloth-btn:hover {
+  color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+.cloth-btn.is-active {
+  background-color: rgba(197, 155, 92, 0.22);
+  border-color: rgba(226, 184, 96, 0.62);
+  color: #f7e6c0;
+}
+
+.cloth-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  flex-shrink: 0;
+}
+
+.cloth-dot-obsidian {
+  background: linear-gradient(135deg, #2b2621, #c59b5c);
+}
+
+.cloth-dot-burgundy {
+  background: linear-gradient(135deg, #6d1d2f, #2a0c13);
+}
+
+.cloth-dot-indigo {
+  background: linear-gradient(135deg, #213469, #0e1630);
+}
+
+.cloth-dot-emerald {
+  background: linear-gradient(135deg, #1d4e3b, #0c2219);
+}
+
+/* ==================== 節氣與月相雙曆 ==================== */
+.almanac-section {
+  padding: 6px 0;
+}
+
+.almanac-date-line {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+
+.almanac-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.almanac-card {
+  background-color: var(--surface-paper);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  padding: 22px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.almanac-lunar-card {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+.almanac-lunar-visual {
+  width: 82px;
+  height: 82px;
+  flex-shrink: 0;
+  margin-top: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.almanac-lunar-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.almanac-primary-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.almanac-term-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.55rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.almanac-sub-stat {
+  font-size: 0.85rem;
+  color: var(--accent-bronze);
+  font-weight: 600;
+}
+
+.almanac-prose-pair {
+  display: grid;
+  gap: 10px;
+}
+
+.almanac-prose-pair h4 {
+  margin: 0 0 3px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--ink-secondary);
+}
+
+.almanac-prose-pair p {
+  margin: 0;
+  font-size: 0.92rem;
+  color: var(--ink-secondary);
+  line-height: 1.65;
+}
+
+.celtic-almanac-brief {
+  margin: 0;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border-hairline);
+  font-size: 0.86rem;
+  color: var(--ink-secondary);
+}
+
+/* ==================== 階段一：三疊切牌儀式 ==================== */
+.celtic-cut-stage,
+.celtic-fan-stage {
+  position: relative;
+  z-index: 1;
+  padding: 10px 6px 14px;
+}
+
+.celtic-cut-stage[hidden],
+.celtic-fan-stage[hidden],
+.celtic-board[hidden] {
+  display: none;
+}
+
+.ritual-stage-header {
+  text-align: center;
+  max-width: 560px;
+  margin: 0 auto 24px;
+}
+
+.ritual-kicker {
+  color: rgba(235, 206, 148, 0.86);
+}
+
+.ritual-stage-title {
+  margin: 4px 0 8px;
+  font-family: var(--font-display);
+  font-size: 1.48rem;
+  font-weight: 700;
+  color: #f8f2e6;
+}
+
+.ritual-stage-desc {
+  margin: 0;
+  font-size: 0.92rem;
+  color: rgba(240, 232, 218, 0.82);
+}
+
+.cut-arena {
+  min-height: 270px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px 0;
+}
+
+.cut-unified-deck {
+  position: relative;
+  width: 128px;
+  aspect-ratio: 825 / 1429;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cut-unified-deck:hover {
+  transform: translateY(-8px) scale(1.03);
+}
+
+.cut-unified-deck.is-splitting {
+  transform: scale(0.94);
+  opacity: 0;
+  transition: transform 280ms ease, opacity 280ms ease;
+}
+
+.deck-thickness-layer,
+.deck-top-card {
+  position: absolute;
+  inset: 0;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid rgba(226, 184, 96, 0.45);
+}
+
+.deck-thickness-layer {
+  background: linear-gradient(145deg, #2d2620, #161310);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.45);
+}
+
+.deck-thickness-layer.layer-3 {
+  transform: translate(9px, 9px);
+}
+
+.deck-thickness-layer.layer-2 {
+  transform: translate(6px, 6px);
+}
+
+.deck-thickness-layer.layer-1 {
+  transform: translate(3px, 3px);
+}
+
+.deck-top-card {
+  z-index: 2;
+  background-color: #1c1814;
+  box-shadow: 0 16px 34px rgba(0, 0, 0, 0.55);
+}
+
+.deck-top-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cut-deck-hint {
+  position: absolute;
+  left: 50%;
+  bottom: -34px;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #f3dba4;
+  letter-spacing: 0.04em;
+}
+
+.cut-piles-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  width: 100%;
+  max-width: 560px;
+  animation: fadeSlideUp 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cut-piles-row[hidden] {
+  display: none;
+}
+
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.cut-pile-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 8px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: var(--radius-md);
+  background: rgba(14, 12, 10, 0.28);
+  color: var(--ink-on-dark);
+  cursor: pointer;
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 220ms var(--ease-settle), background-color 220ms var(--ease-settle);
+}
+
+.cut-pile-btn:hover:not(:disabled) {
+  transform: translateY(-6px);
+  border-color: rgba(226, 184, 96, 0.65);
+  background: rgba(197, 155, 92, 0.12);
+}
+
+.cut-pile-btn.is-chosen {
+  transform: translateY(-10px) scale(1.03);
+  border-color: #e6c278;
+  background: rgba(197, 155, 92, 0.2);
+}
+
+.cut-pile-stack {
+  position: relative;
+  width: 96px;
+  aspect-ratio: 825 / 1429;
+  display: block;
+}
+
+.cut-order-badge {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 5;
+  transform: translate(-50%, -50%);
+  padding: 5px 10px;
+  border-radius: var(--radius-sm);
+  background: rgba(18, 15, 13, 0.92);
+  border: 1px solid #e6c278;
+  color: #fae5b5;
+  font-size: 0.82rem;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6);
+}
+
+.cut-pile-name {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #f4ead9;
+  margin-top: 4px;
+}
+
+.cut-pile-count {
+  font-size: 0.76rem;
+  color: rgba(235, 224, 206, 0.7);
+}
+
+.ritual-stage-footer {
+  display: flex;
+  justify-content: center;
+  margin-top: 22px;
+}
+
+.ritual-stage-footer .btn-secondary {
+  background-color: rgba(255, 255, 255, 0.08);
+  border-color: rgba(226, 184, 96, 0.36);
+  color: #f4ead9;
+}
+
+.ritual-stage-footer .btn-secondary:hover {
+  background-color: rgba(197, 155, 92, 0.22);
+}
+
+/* ==================== 階段二：78 張 3D 弧形扇狀牌陣 ==================== */
+.fan-header-bar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  margin-bottom: 12px;
+}
+
+.fan-next-slot-line {
+  margin: 0;
+  font-size: 0.9rem;
+  color: #f3dba4;
+  font-weight: 600;
+}
+
+.fan-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.fan-header-actions .btn-secondary {
+  background-color: rgba(255, 255, 255, 0.08);
+  border-color: rgba(226, 184, 96, 0.36);
+  color: #f4ead9;
+}
+
+.fan-header-actions .btn-ghost {
+  color: rgba(244, 234, 217, 0.8);
+}
+
+.fan-picked-tracker {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.fan-slot-chip {
+  padding: 5px 4px;
+  text-align: center;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(12, 10, 9, 0.34);
+  font-size: 0.72rem;
+  color: rgba(235, 224, 206, 0.56);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: border-color 180ms ease, background-color 180ms ease, color 180ms ease;
+}
+
+.fan-slot-chip.is-current {
+  border-color: #e6c278;
+  background: rgba(197, 155, 92, 0.24);
+  color: #fae7bc;
+  font-weight: 700;
+}
+
+.fan-slot-chip.is-done {
+  border-color: rgba(197, 155, 92, 0.6);
+  background: rgba(197, 155, 92, 0.16);
+  color: #f3e4c8;
+}
+
+.fan-arc-viewport {
+  position: relative;
+  width: 100%;
+  height: 360px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  overflow: hidden;
+  perspective: 1100px;
+  padding-bottom: 18px;
+}
+
+.fan-arc-container {
+  position: relative;
+  width: 100%;
+  height: 330px;
+  transform-style: preserve-3d;
+}
+
+.fan-card-btn {
+  position: absolute;
+  left: 50%;
+  bottom: 24px;
+  width: 58px;
+  aspect-ratio: 825 / 1429;
+  padding: 0;
+  border: 1px solid rgba(226, 184, 96, 0.34);
+  border-radius: 5px;
+  background-color: #1c1713;
+  overflow: hidden;
+  cursor: pointer;
+  transform-origin: 50% 85%;
+  transform: translate(calc(-50% + var(--fan-tx, 0px)), var(--fan-ty, 0px))
+    rotate(var(--fan-angle, 0deg)) rotateX(8deg);
+  z-index: var(--fan-z, 1);
+  box-shadow: -2px 6px 16px rgba(0, 0, 0, 0.48);
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 220ms ease, border-color 200ms ease, opacity 260ms ease;
+}
+
+.fan-card-btn img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.fan-card-btn:hover:not(:disabled),
+.fan-card-btn:focus-visible:not(:disabled) {
+  transform: translate(calc(-50% + var(--fan-tx, 0px)), calc(var(--fan-ty, 0px) - 34px))
+    rotate(var(--fan-angle, 0deg)) scale(1.22);
+  border-color: #f7db98;
+  box-shadow: 0 18px 34px rgba(0, 0, 0, 0.72), 0 0 16px rgba(242, 204, 120, 0.45);
+  z-index: 120 !important;
+}
+
+.fan-card-btn.is-picked {
+  transform: translate(calc(-50% + var(--fan-tx, 0px)), calc(var(--fan-ty, 0px) - 70px))
+    rotate(var(--fan-angle, 0deg)) scale(0.84);
+  opacity: 0;
+  pointer-events: none;
 }
 
 .celtic-board {
@@ -1181,6 +1763,150 @@ button:active:not(:disabled) {
   background-color: var(--bg-canvas-deep);
   border-color: var(--border-hairline);
   color: var(--ink-primary);
+}
+
+/* 聖殿長老語音導讀控制列 */
+.elder-voice-bar {
+  margin-bottom: 20px;
+  padding: 14px 16px;
+  background-color: var(--bg-canvas);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition: border-color 220ms var(--ease-settle), background-color 220ms var(--ease-settle);
+}
+
+.elder-voice-bar.is-speaking {
+  border-color: var(--accent-bronze);
+  background-color: var(--bg-canvas-deep);
+}
+
+.elder-voice-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+}
+
+.elder-voice-identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  flex: 1;
+}
+
+.elder-eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 3px;
+  width: 18px;
+  height: 18px;
+  padding: 2px 0;
+  flex-shrink: 0;
+}
+
+.elder-eq span {
+  display: block;
+  width: 3px;
+  height: 5px;
+  border-radius: 2px;
+  background-color: var(--ink-muted);
+  transition: background-color 200ms ease, height 200ms ease;
+}
+
+.elder-eq span:nth-child(2) {
+  height: 10px;
+}
+
+.elder-eq span:nth-child(3) {
+  height: 7px;
+}
+
+.elder-voice-bar.is-speaking .elder-eq span {
+  background-color: var(--accent-bronze);
+  animation: elderVoiceWave 900ms ease-in-out infinite;
+}
+
+.elder-voice-bar.is-speaking .elder-eq span:nth-child(2) {
+  animation-delay: 160ms;
+}
+
+.elder-voice-bar.is-speaking .elder-eq span:nth-child(3) {
+  animation-delay: 320ms;
+}
+
+.elder-voice-bar.is-paused .elder-eq span {
+  background-color: var(--accent-bronze);
+  animation-play-state: paused;
+}
+
+@keyframes elderVoiceWave {
+  0%,
+  100% {
+    height: 4px;
+  }
+  50% {
+    height: 15px;
+  }
+}
+
+.elder-voice-title {
+  margin: 0 0 2px;
+  font-family: var(--font-display);
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.elder-voice-status {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+  line-height: 1.4;
+}
+
+.elder-voice-bar.is-speaking .elder-voice-status {
+  color: var(--accent-bronze);
+  font-weight: 600;
+}
+
+.elder-voice-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.elder-voice-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-hairline);
+}
+
+.elder-option-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.elder-option-field span {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.elder-select {
+  min-height: 34px;
+  padding: 4px 10px;
+  font-size: 0.8rem;
+  width: 100%;
 }
 
 .position-directory {
@@ -1738,6 +2464,279 @@ button:active:not(:disabled) {
   color: var(--ink-secondary);
 }
 
+/* ==================== 5 秒點燭靜心儀式遮罩 ==================== */
+.candle-ritual-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 220;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: radial-gradient(circle at 50% 42%, rgba(44, 30, 16, 0.92), rgba(10, 8, 7, 0.97) 68%);
+  backdrop-filter: blur(8px);
+  opacity: 0;
+  transition: opacity 380ms var(--ease-settle);
+}
+
+.candle-ritual-overlay.is-open {
+  opacity: 1;
+}
+
+.candle-ritual-overlay[hidden] {
+  display: none;
+}
+
+.candle-ritual-stage {
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  text-align: center;
+  color: #f6efe3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.candle-ambient-glow {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  width: 260px;
+  height: 260px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(248, 200, 108, 0.34), rgba(212, 138, 52, 0.1) 46%, transparent 72%);
+  pointer-events: none;
+  animation: candleGlow 2.4s ease-in-out infinite alternate;
+}
+
+.candle-breath-ring {
+  position: absolute;
+  top: 22px;
+  left: 50%;
+  width: 184px;
+  height: 184px;
+  transform: translateX(-50%) scale(0.88);
+  border-radius: 50%;
+  border: 1px solid rgba(242, 204, 128, 0.38);
+  pointer-events: none;
+  animation: breathRing 4.8s ease-in-out infinite;
+}
+
+@keyframes candleGlow {
+  0% {
+    opacity: 0.72;
+    transform: translateX(-50%) scale(0.94);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(-50%) scale(1.08);
+  }
+}
+
+@keyframes breathRing {
+  0%,
+  100% {
+    transform: translateX(-50%) scale(0.82);
+    opacity: 0.28;
+  }
+  50% {
+    transform: translateX(-50%) scale(1.18);
+    opacity: 0.75;
+  }
+}
+
+.candle-vessel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 26px;
+  margin-bottom: 24px;
+}
+
+.candle-flame-wrap {
+  position: relative;
+  width: 34px;
+  height: 58px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  transform-origin: 50% 90%;
+  animation: flameFlicker 1.9s ease-in-out infinite;
+}
+
+@keyframes flameFlicker {
+  0%,
+  100% {
+    transform: rotate(-2deg) scaleY(1) scaleX(1);
+  }
+  25% {
+    transform: rotate(2.6deg) scaleY(1.06) scaleX(0.96);
+  }
+  50% {
+    transform: rotate(-1.4deg) scaleY(0.96) scaleX(1.03);
+  }
+  75% {
+    transform: rotate(1.8deg) scaleY(1.08) scaleX(0.97);
+  }
+}
+
+.flame-halo {
+  position: absolute;
+  bottom: 2px;
+  width: 44px;
+  height: 60px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 206, 108, 0.55), transparent 72%);
+  filter: blur(4px);
+}
+
+.flame-outer {
+  position: relative;
+  width: 22px;
+  height: 46px;
+  border-radius: 50% 50% 42% 42% / 68% 68% 32% 32%;
+  background: linear-gradient(to top, #c6681e 0%, #f2a93b 48%, #ffe99d 100%);
+  box-shadow: 0 0 18px rgba(248, 192, 92, 0.72);
+}
+
+.flame-inner {
+  position: absolute;
+  bottom: 4px;
+  width: 12px;
+  height: 28px;
+  border-radius: 50% 50% 42% 42% / 68% 68% 32% 32%;
+  background: linear-gradient(to top, #f7b84b, #fff9d6);
+}
+
+.flame-core {
+  position: absolute;
+  bottom: 4px;
+  width: 6px;
+  height: 11px;
+  border-radius: 50%;
+  background: rgba(124, 168, 255, 0.58);
+}
+
+.candle-wick {
+  width: 2px;
+  height: 8px;
+  background-color: #2b211a;
+}
+
+.candle-wax-body {
+  position: relative;
+  width: 44px;
+  height: 76px;
+  border-radius: 6px 6px 3px 3px;
+  background: linear-gradient(90deg, #dfd2bc 0%, #f7efe0 45%, #c8b698 100%);
+  box-shadow: inset 0 8px 14px rgba(255, 210, 130, 0.35), 0 8px 20px rgba(0, 0, 0, 0.45);
+}
+
+.candle-wax-drip {
+  position: absolute;
+  top: 4px;
+  left: 9px;
+  width: 6px;
+  height: 18px;
+  border-radius: 0 0 4px 4px;
+  background: rgba(250, 243, 230, 0.9);
+}
+
+.candle-brass-holder {
+  width: 78px;
+  height: 12px;
+  border-radius: 4px 4px 10px 10px;
+  background: linear-gradient(90deg, #745529, #d5ad63 50%, #6b4e24);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.6);
+}
+
+.candle-kicker {
+  color: rgba(235, 206, 148, 0.85);
+}
+
+.candle-title {
+  margin: 4px 0 10px;
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: #faf3e6;
+}
+
+.candle-breath-cue {
+  margin: 0 0 10px;
+  font-size: 1.05rem;
+  color: #f4dca6;
+  font-weight: 500;
+  min-height: 1.7em;
+}
+
+.candle-question-echo {
+  margin: 0 0 14px;
+  font-size: 0.86rem;
+  color: rgba(235, 224, 206, 0.72);
+  max-width: 420px;
+}
+
+.candle-timer-row {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.candle-countdown {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 700;
+  color: #f7dfaa;
+}
+
+.candle-timer-unit {
+  font-size: 0.84rem;
+  color: rgba(235, 224, 206, 0.74);
+}
+
+.candle-progress-track {
+  width: 240px;
+  height: 3px;
+  border-radius: 99px;
+  background-color: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+  margin-bottom: 22px;
+}
+
+.candle-progress-fill {
+  width: 0%;
+  height: 100%;
+  background: linear-gradient(90deg, #b88740, #f7dfaa);
+  transition: width 200ms linear;
+}
+
+.candle-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.candle-skip-btn {
+  background-color: rgba(255, 255, 255, 0.08);
+  border-color: rgba(226, 184, 96, 0.42);
+  color: #f7ecda;
+}
+
+.candle-skip-btn:hover {
+  background-color: rgba(197, 155, 92, 0.24);
+}
+
+.candle-cancel-btn {
+  color: rgba(235, 224, 206, 0.74);
+}
+
 /* ==================== 頁尾 ==================== */
 .site-footer {
   border-top: 1px solid var(--border-hairline);
@@ -1763,7 +2762,8 @@ button:active:not(:disabled) {
 @media (max-width: 1080px) {
   .hero-split,
   .celtic-workspace,
-  .elements-layout {
+  .elements-layout,
+  .almanac-grid {
     grid-template-columns: 1fr;
   }
 
@@ -1803,6 +2803,38 @@ button:active:not(:disabled) {
   .quad-cards-strip,
   .synthesis-metrics {
     grid-template-columns: 1fr;
+  }
+
+  .almanac-lunar-card {
+    flex-direction: column;
+  }
+
+  .cut-piles-row {
+    gap: 10px;
+  }
+
+  .cut-pile-stack {
+    width: 74px;
+  }
+
+  .fan-picked-tracker {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .elder-voice-options {
+    grid-template-columns: 1fr;
+  }
+
+  .fan-arc-viewport {
+    height: 290px;
+  }
+
+  .fan-arc-container {
+    height: 268px;
+  }
+
+  .fan-card-btn {
+    width: 44px;
   }
 
   .celtic-board {
@@ -1849,7 +2881,8 @@ button:active:not(:disabled) {
   }
 
   .gold-dust-canvas,
-  .gold-foil-sheen {
+  .gold-foil-sheen,
+  .candle-breath-ring {
     display: none !important;
   }
 }

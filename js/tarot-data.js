@@ -741,11 +741,59 @@
     'water+air': '【風水相映 · 情理對話】直覺感受與冷靜理智同時活躍，適合透過文字書寫、深度諮商或藝術表達，將模糊的心情轉譯為清澈的理解。'
   };
 
+  const SOLAR_TERMS_DATA = [
+    { name: '春分', lon: 0, element: '木 · 平衡生發', wellness: '作息宜早睡早起、多赴戶外伸展，飲食少酸增甘以護肝氣條達。', soulGuide: '晝夜平分之際，最適合清理拖延已久的決定，讓理想與實務重新對齊。' },
+    { name: '清明', lon: 15, element: '木 · 澄明舒展', wellness: '春氣升騰之時忌鬱怒悶塞，適合踏青吐納、飲些菊花或薄荷淡茶。', soulGuide: '拂去過往心塵並向先祖與過往致意，以清澈視野開啟新循環。' },
+    { name: '穀雨', lon: 30, element: '木 · 潤澤扎根', wellness: '濕氣漸重，宜健脾祛濕，減少生冷油膩，早晚留意關節保暖。', soulGuide: '把腦中飄浮的靈感化為每日可灌溉的實際耕耘，耐心等待抽芽。' },
+    { name: '立夏', lon: 45, element: '火 · 啟明向陽', wellness: '夏氣初動宜養心神，午間可閉目小憩十五分鐘，忌大悲大喜。', soulGuide: '是時候讓蟄伏的熱情走上檯面，勇敢承擔你真正想創造的角色。' },
+    { name: '小滿', lon: 60, element: '火 · 盈而未滿', wellness: '飲食宜清淡甘涼，多食苦瓜、綠豆與當季鮮蔬以清暑濕。', soulGuide: '「將滿未滿」正是最佳留白境界——無須強求百分之百的控制。' },
+    { name: '芒種', lon: 75, element: '火 · 勤勉播種', wellness: '氣候濕熱易倦，注意補充水分與電解質，保持規律運動排汗。', soulGuide: '一分耕耘換一分收成，把握眼前稍縱即逝的行動窗口果斷落實。' },
+    { name: '夏至', lon: 90, element: '火 · 極陽轉陰', wellness: '陽氣達頂峰，切忌貪涼直吹冷風或過食冰飲，宜靜心降燥。', soulGuide: '光亮越盛之處越要覺察內在微細陰影，在繁盛之中留一份沉澱。' },
+    { name: '小暑', lon: 105, element: '火 · 靜養避暑', wellness: '酷熱漸盛，宜放慢午間節奏、少食辛辣油炸，以荷葉粥或冬瓜清熱。', soulGuide: '外在環境越顯焦躁，越要練習不動聲色的定力，先穩呼吸再回應。' },
+    { name: '大暑', lon: 120, element: '土 · 淬鍊轉化', wellness: '盛夏高溫耗氣傷津，可適度補氣養陰，避免正午劇烈耗神。', soulGuide: '高壓磨練往往是蛻變的爐火，誠實看見自己真正的耐受底線與熱忱。' },
+    { name: '立秋', lon: 135, element: '金 · 收斂歸一', wellness: '秋氣初降宜潤肺生津，可多食梨、百合與銀耳，夜臥留意添衣。', soulGuide: '將夏日向外擴張的觸角收回，篩選哪些目標值得帶入下半年的收穫期。' },
+    { name: '處暑', lon: 150, element: '金 · 退熱清明', wellness: '早晚溫差拉大，適度增加睡眠時數以解秋乏，少辛多酸養肺陰。', soulGuide: '讓浮躁的情緒餘熱慢慢退去，以客觀冷靜的視角檢視過往承諾。' },
+    { name: '白露', lon: 165, element: '金 · 凝露沉思', wellness: '「白露身不露」，肩頸與足踝宜保暖，早起喝一杯溫水潤喉。', soulGuide: '靈感在清涼的靜夜悄然凝結，適合書寫日記或透過塔羅釐清直覺訊號。' },
+    { name: '秋分', lon: 180, element: '金 · 公正權衡', wellness: '燥氣偏盛，宜溫潤滋陰（芝麻、杏仁、山藥），保持心情平和舒暢。', soulGuide: '再次迎來晝夜等長的天時，誠實秤量付出與回報是否處於健康對等。' },
+    { name: '寒露', lon: 195, element: '金 · 內斂守靜', wellness: '寒意漸濃，睡前可用溫水泡腳促循環，飲食減少生冷瓜果。', soulGuide: '卸下無謂的社交消耗，把珍貴的時間與心力留給真正滋養靈魂的人事。' },
+    { name: '霜降', lon: 210, element: '土 · 厚土儲能', wellness: '深秋補冬前奏，宜溫補脾胃（南瓜、栗子、紅棗），防風護胃。', soulGuide: '外在葉落並非凋零，而是把養分收回根部；接納結束才能迎來下一次循環。' },
+    { name: '立冬', lon: 225, element: '水 · 閉藏養精', wellness: '冬藏開始，宜早臥晚起待日光，多食黑芝麻、黑豆與溫熱湯品補腎氣。', soulGuide: '把注意力從外在追逐轉向內在聖殿，為即將展開的長線計畫蓄養底氣。' },
+    { name: '小雪', lon: 240, element: '水 · 靜夜微光', wellness: '日照縮短易生低落情緒，白天多曬背部陽光並保持適度室內伸展。', soulGuide: '在看似放緩的進度中保持耐心，微小的內省調整往往決定來年的方向。' },
+    { name: '大雪', lon: 255, element: '水 · 沉潛悟道', wellness: '嚴寒初顯，首重頭頸與足底保暖，可飲溫熱桂圓紅棗茶或薑棗茶溫陽。', soulGuide: '大地覆雪萬籟俱寂，最適合向潛意識深處提問，聽見平時被忽略的真實聲音。' },
+    { name: '冬至', lon: 270, element: '水 · 一陽來復', wellness: '陰極而陽生之轉折點，宜固護元陽、忌熬夜過勞，溫食糯米或根莖暖膳。', soulGuide: '黑夜最長之夜卻孕育著第一道新生微光，適合許下明年靈魂藍圖的種子。' },
+    { name: '小寒', lon: 285, element: '水 · 守正待時', wellness: '寒氣凜冽，重在溫補腎氣與規律深眠，晨間待太陽升起後再外出活動。', soulGuide: '在低溫考驗中檢視信念是否夠穩固，靜待時機成熟而不急於冒進。' },
+    { name: '大寒', lon: 300, element: '土 · 歲末整頓', wellness: '歲末最寒卻春意將臨，宜清淡溫熱、避免過度進補上火，梳理身心空間。', soulGuide: '完成舊年未竟的道別與斷捨離，為即將到來的春生保留乾淨純粹的空間。' },
+    { name: '立春', lon: 315, element: '木 · 萬象初萌', wellness: '春氣初生宜舒展筋骨、梳頭活絡陽氣，飲食可酌加辛香嫩芽蔬菜助升發。', soulGuide: '生命新頁緩緩翻開，以愚者般純淨無畏的好奇心踏出今年第一步。' },
+    { name: '雨水', lon: 330, element: '木 · 柔潤生機', wellness: '春寒料峭濕氣增，仍須「春捂」防倒春寒，忌過早減衣並顧護脾胃。', soulGuide: '像春雨無聲潤物般溫柔對待自己的轉變節奏，不必急於一時見效。' },
+    { name: '驚蟄', lon: 345, element: '木 · 破土覺醒', wellness: '陽氣震動萬物甦醒，宜舒肝理氣、維持充足睡眠以防春睏煩躁。', soulGuide: '一聲春雷喚醒沉睡已久的抱負，是時候打破猶豫、果斷回應內心召喚。' }
+  ];
+
+  const LUNAR_PHASE_PROFILES = [
+    { name: '新月朔日', en: 'New Moon', ritualNote: '月輪隱沒於夜幕，最適合歸零沉思、釐清純粹意圖與播下新願望種子。' },
+    { name: '眉月漸盈', en: 'Waxing Crescent', ritualNote: '微光初現，適合探索選項、收集直覺線索並為心中計畫跨出試探第一步。' },
+    { name: '上弦月', en: 'First Quarter', ritualNote: '半輪清明象徵行動考驗，適合在牌陣中看見阻礙所在並果斷調整策略。' },
+    { name: '盈凸月', en: 'Waxing Gibbous', ritualNote: '月華趨於飽滿，適合打磨細節、檢視元素是否失衡並為成果推進臨門一腳。' },
+    { name: '滿月望日', en: 'Full Moon', ritualNote: '月光圓滿照亮潛意識深海，潛藏真相與情緒張力最易浮現，宜誠實覺察與釋放。' },
+    { name: '虧凸月', en: 'Waning Gibbous', ritualNote: '盈滿後轉入分享與沉澱期，適合感謝已獲得的經驗並整理階段性心得。' },
+    { name: '下弦月', en: 'Last Quarter', ritualNote: '光影再度平分，適合斷捨離不再服務你的執著關係、舊習與過度承擔。' },
+    { name: '殘月歸藏', en: 'Waning Crescent', ritualNote: '月輪漸隱前的靜默留白，適合深度休養、寬恕自己並靜候下一次新月啟程。' }
+  ];
+
+  const ALTAR_CLOTH_THEMES = {
+    obsidian: { id: 'obsidian', nameZh: '黑曜金', particleHue: 'gold' },
+    burgundy: { id: 'burgundy', nameZh: '絲絨酒紅', particleHue: 'rose-gold' },
+    indigo: { id: 'indigo', nameZh: '星夜靛藍', particleHue: 'star-gold' },
+    emerald: { id: 'emerald', nameZh: '秘境墨綠', particleHue: 'warm-gold' }
+  };
+
   global.TAROT_SANCTUARY_DATA = {
     TAROT_DECK: TAROT_DECK,
     CELTIC_CROSS_POSITIONS: CELTIC_CROSS_POSITIONS,
     ELEMENT_PROFILES: ELEMENT_PROFILES,
     ELEMENT_PAIR_INSIGHTS: ELEMENT_PAIR_INSIGHTS,
+    SOLAR_TERMS_DATA: SOLAR_TERMS_DATA,
+    LUNAR_PHASE_PROFILES: LUNAR_PHASE_PROFILES,
+    ALTAR_CLOTH_THEMES: ALTAR_CLOTH_THEMES,
     CARD_BACK_IMAGE: './assets/cards/back_roses_lilies.jpg'
   };
 })(window);

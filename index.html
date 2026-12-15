@@ -113,6 +113,56 @@
 
           <hr class="hairline-divider" />
 
+          <!-- 節氣與月相雙曆（東西方天時指引） -->
+          <section class="almanac-section" id="almanac-panel" aria-labelledby="almanac-heading">
+            <div class="section-header-row almanac-header">
+              <div>
+                <p class="editorial-kicker">SOLAR TERMS &amp; LUNAR CYCLE · 二十四節氣與太陰月相雙曆</p>
+                <h2 id="almanac-heading" class="section-title">今日天時與節氣靈序</h2>
+              </div>
+              <p class="almanac-date-line tabular-nums" id="almanac-date-line"></p>
+            </div>
+
+            <div class="almanac-grid">
+              <article class="almanac-card">
+                <p class="meta-line">東方二十四節氣 · <span id="almanac-solar-element">—</span></p>
+                <div class="almanac-primary-row">
+                  <h3 class="almanac-term-title" id="almanac-solar-name">—</h3>
+                  <span class="almanac-sub-stat tabular-nums" id="almanac-solar-next">—</span>
+                </div>
+                <div class="almanac-prose-pair">
+                  <div>
+                    <h4>節氣養生調息</h4>
+                    <p id="almanac-solar-wellness"></p>
+                  </div>
+                  <div>
+                    <h4>心靈與處世指引</h4>
+                    <p id="almanac-solar-guide"></p>
+                  </div>
+                </div>
+              </article>
+
+              <article class="almanac-card almanac-lunar-card">
+                <div class="almanac-lunar-visual" id="almanac-moon-svg" aria-hidden="true"></div>
+                <div class="almanac-lunar-body">
+                  <p class="meta-line">西方太陰月相 · <span id="almanac-lunar-en">—</span></p>
+                  <div class="almanac-primary-row">
+                    <h3 class="almanac-term-title" id="almanac-lunar-name">—</h3>
+                    <span class="almanac-sub-stat tabular-nums" id="almanac-lunar-stats">—</span>
+                  </div>
+                  <div class="almanac-prose-pair">
+                    <div>
+                      <h4>月相占卜靈性宜忌</h4>
+                      <p id="almanac-lunar-note"></p>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <hr class="hairline-divider" />
+
           <!-- 今日神諭單張指引 -->
           <section class="daily-oracle-section" aria-labelledby="daily-oracle-heading">
             <div class="section-header-row">
@@ -219,6 +269,8 @@
 
           <!-- 提問與洗牌控制列 -->
           <div class="ritual-controls-panel">
+            <p class="celtic-almanac-brief tabular-nums" id="celtic-almanac-brief"></p>
+
             <div class="question-input-group">
               <label for="celtic-question-input" class="field-label">探詢提問與生命課題（選填）</label>
               <input
@@ -242,7 +294,8 @@
                 <span>啟用正逆位</span>
               </label>
               <div class="ritual-buttons">
-                <button type="button" class="btn-primary" id="shuffle-draw-btn">洗牌並抽十張</button>
+                <button type="button" class="btn-primary" id="start-ritual-btn">開始聖殿儀式</button>
+                <button type="button" class="btn-secondary" id="shuffle-draw-btn">直接洗牌佈陣</button>
                 <button type="button" class="btn-secondary" id="reveal-next-btn" disabled>翻開下一張</button>
                 <button type="button" class="btn-secondary" id="reveal-all-btn" disabled>一鍵全開</button>
                 <button type="button" class="btn-secondary" id="save-reading-btn" disabled>保存此卷</button>
@@ -253,14 +306,123 @@
 
           <!-- 牌桌 + 深層解讀古卷主工作區 -->
           <div class="celtic-workspace">
-            <!-- 左側：深色亞麻占卜桌 -->
-            <div class="celtic-table-surface" id="celtic-table-surface">
+            <!-- 左側：深色絲絨占卜桌 -->
+            <div class="celtic-table-surface" id="celtic-table-surface" data-cloth="obsidian">
               <canvas class="gold-dust-canvas" id="gold-dust-canvas" aria-hidden="true"></canvas>
               <div class="table-status-bar">
-                <span id="celtic-progress-text" class="tabular-nums">尚未抽牌 · 請點擊「洗牌並抽十張」展開牌陣</span>
-                <span class="table-legend-text">位置 II 橫跨於位置 I 之上 · 點擊任一牌位即可翻牌或檢視解讀</span>
+                <div class="table-status-copy">
+                  <span id="celtic-progress-text" class="tabular-nums">尚未抽牌 · 可點擊「開始聖殿儀式」或「直接洗牌佈陣」</span>
+                  <span class="table-legend-text" id="celtic-table-legend">位置 II 橫跨於位置 I 之上 · 點擊任一牌位即可翻牌或檢視解讀</span>
+                </div>
+                <div class="cloth-theme-switcher" role="group" aria-label="聖壇桌布色調切換">
+                  <span class="cloth-switcher-label">聖壇桌布</span>
+                  <div class="cloth-swatch-group">
+                    <button type="button" class="cloth-btn is-active" data-cloth-theme="obsidian">
+                      <span class="cloth-dot cloth-dot-obsidian" aria-hidden="true"></span>黑曜金
+                    </button>
+                    <button type="button" class="cloth-btn" data-cloth-theme="burgundy">
+                      <span class="cloth-dot cloth-dot-burgundy" aria-hidden="true"></span>絲絨酒紅
+                    </button>
+                    <button type="button" class="cloth-btn" data-cloth-theme="indigo">
+                      <span class="cloth-dot cloth-dot-indigo" aria-hidden="true"></span>星夜靛藍
+                    </button>
+                    <button type="button" class="cloth-btn" data-cloth-theme="emerald">
+                      <span class="cloth-dot cloth-dot-emerald" aria-hidden="true"></span>秘境墨綠
+                    </button>
+                  </div>
+                </div>
               </div>
 
+              <!-- 階段一：三疊切牌儀式 -->
+              <div class="celtic-cut-stage" id="celtic-cut-stage" hidden>
+                <div class="ritual-stage-header">
+                  <p class="editorial-kicker ritual-kicker">THREE-PILE CUT RITUAL · 直覺切牌分疊</p>
+                  <h2 class="ritual-stage-title">三疊切牌儀式</h2>
+                  <p class="ritual-stage-desc" id="cut-instruction-text">
+                    請凝神感受此刻的提問，點擊下方牌組將 78 張偉特牌切成三疊。
+                  </p>
+                </div>
+
+                <div class="cut-arena" id="cut-arena">
+                  <button type="button" class="cut-unified-deck" id="cut-unified-deck" aria-label="點擊將牌組切成三疊">
+                    <span class="deck-thickness-layer layer-3" aria-hidden="true"></span>
+                    <span class="deck-thickness-layer layer-2" aria-hidden="true"></span>
+                    <span class="deck-thickness-layer layer-1" aria-hidden="true"></span>
+                    <span class="deck-top-card">
+                      <img src="./assets/cards/back_roses_lilies.jpg" alt="78 張完整偉特牌組牌背" referrerpolicy="no-referrer" />
+                    </span>
+                    <span class="cut-deck-hint">點擊切為三疊</span>
+                  </button>
+
+                  <div class="cut-piles-row" id="cut-piles-row" hidden>
+                    <button type="button" class="cut-pile-btn" data-cut-pile="0" aria-label="選擇左疊牌組">
+                      <span class="cut-pile-stack">
+                        <span class="deck-thickness-layer layer-2" aria-hidden="true"></span>
+                        <span class="deck-thickness-layer layer-1" aria-hidden="true"></span>
+                        <span class="deck-top-card">
+                          <img src="./assets/cards/back_roses_lilies.jpg" alt="左疊牌背" referrerpolicy="no-referrer" />
+                        </span>
+                        <span class="cut-order-badge" data-pile-badge="0" hidden></span>
+                      </span>
+                      <span class="cut-pile-name">左疊 · 過往與潛藏</span>
+                      <span class="cut-pile-count tabular-nums" data-pile-count="0">26 張</span>
+                    </button>
+
+                    <button type="button" class="cut-pile-btn" data-cut-pile="1" aria-label="選擇中疊牌組">
+                      <span class="cut-pile-stack">
+                        <span class="deck-thickness-layer layer-2" aria-hidden="true"></span>
+                        <span class="deck-thickness-layer layer-1" aria-hidden="true"></span>
+                        <span class="deck-top-card">
+                          <img src="./assets/cards/back_roses_lilies.jpg" alt="中疊牌背" referrerpolicy="no-referrer" />
+                        </span>
+                        <span class="cut-order-badge" data-pile-badge="1" hidden></span>
+                      </span>
+                      <span class="cut-pile-name">中疊 · 當下與覺察</span>
+                      <span class="cut-pile-count tabular-nums" data-pile-count="1">26 張</span>
+                    </button>
+
+                    <button type="button" class="cut-pile-btn" data-cut-pile="2" aria-label="選擇右疊牌組">
+                      <span class="cut-pile-stack">
+                        <span class="deck-thickness-layer layer-2" aria-hidden="true"></span>
+                        <span class="deck-thickness-layer layer-1" aria-hidden="true"></span>
+                        <span class="deck-top-card">
+                          <img src="./assets/cards/back_roses_lilies.jpg" alt="右疊牌背" referrerpolicy="no-referrer" />
+                        </span>
+                        <span class="cut-order-badge" data-pile-badge="2" hidden></span>
+                      </span>
+                      <span class="cut-pile-name">右疊 · 轉化與前路</span>
+                      <span class="cut-pile-count tabular-nums" data-pile-count="2">26 張</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="ritual-stage-footer">
+                  <button type="button" class="btn-secondary btn-sm" id="skip-cut-btn">跳過切牌，直接展開扇形牌陣</button>
+                </div>
+              </div>
+
+              <!-- 階段二：78 張 3D 弧形扇狀牌陣 -->
+              <div class="celtic-fan-stage" id="celtic-fan-stage" hidden>
+                <div class="fan-header-bar">
+                  <div>
+                    <p class="editorial-kicker ritual-kicker">ARCANA FAN SPREAD · 78 張半月弧形牌陣</p>
+                    <h2 class="ritual-stage-title" id="fan-prompt-title">請憑直覺依序選出 10 張牌</h2>
+                    <p class="fan-next-slot-line tabular-nums" id="fan-next-slot-line"></p>
+                  </div>
+                  <div class="fan-header-actions">
+                    <button type="button" class="btn-secondary btn-sm" id="fan-autocomplete-btn">隨機補齊剩餘牌位</button>
+                    <button type="button" class="btn-ghost btn-sm" id="fan-restart-cut-btn">重新切牌</button>
+                  </div>
+                </div>
+
+                <div class="fan-picked-tracker tabular-nums" id="fan-picked-tracker" aria-label="已選取牌位進度"></div>
+
+                <div class="fan-arc-viewport">
+                  <div class="fan-arc-container" id="fan-arc-container" role="group" aria-label="78 張半月形扇狀塔羅牌陣"></div>
+                </div>
+              </div>
+
+              <!-- 階段三：凱爾特十字牌桌 -->
               <div class="celtic-board" id="celtic-board">
                 <!-- 左側十字區 (1~6) -->
                 <div class="celtic-cross-cluster" aria-label="凱爾特十字核心十字區">
@@ -308,6 +470,51 @@
                   全盤古卷綜論
                 </button>
               </div>
+
+              <!-- 聖殿長老語音導讀控制列 (Web Speech API) -->
+              <section class="elder-voice-bar" id="elder-voice-bar" aria-label="聖殿長老語音導讀">
+                <div class="elder-voice-head">
+                  <div class="elder-voice-identity">
+                    <span class="elder-eq" id="elder-voice-eq" aria-hidden="true">
+                      <span></span><span></span><span></span>
+                    </span>
+                    <div>
+                      <p class="elder-voice-title">聖殿長老語音導讀</p>
+                      <p class="elder-voice-status" id="elder-voice-status">翻開任一牌面後，即可聆聽長老誦讀解讀</p>
+                    </div>
+                  </div>
+                  <div class="elder-voice-actions">
+                    <button type="button" class="btn-primary btn-sm" id="elder-play-btn" disabled>聆聽長老導讀</button>
+                    <button type="button" class="btn-ghost btn-sm" id="elder-stop-btn" disabled>停止</button>
+                  </div>
+                </div>
+
+                <div class="elder-voice-options">
+                  <label class="elder-option-field">
+                    <span>導讀範圍</span>
+                    <select id="elder-scope-select" class="select-input elder-select" aria-label="語音導讀範圍">
+                      <option value="current">跟隨目前分頁</option>
+                      <option value="single">當前單張牌位</option>
+                      <option value="synthesis">全盤古卷綜論</option>
+                      <option value="all-revealed">全部已翻開牌位與綜論</option>
+                    </select>
+                  </label>
+                  <label class="elder-option-field">
+                    <span>語速韻律</span>
+                    <select id="elder-rate-select" class="select-input elder-select" aria-label="語音導讀語速">
+                      <option value="0.85">沉緩冥想 0.85×</option>
+                      <option value="0.94" selected>長老溫潤 0.94×</option>
+                      <option value="1.05">清朗流暢 1.05×</option>
+                    </select>
+                  </label>
+                  <label class="elder-option-field elder-voice-picker">
+                    <span>長老聲線</span>
+                    <select id="elder-voice-select" class="select-input elder-select" aria-label="選擇中文語音聲線">
+                      <option value="">自動挑選溫潤中文聲線</option>
+                    </select>
+                  </label>
+                </div>
+              </section>
 
               <!-- 子頁籤 1：單張牌位深解 -->
               <div class="scroll-tab-panel is-active" id="scroll-panel-single" role="tabpanel">
@@ -493,6 +700,58 @@
               <p id="modal-symbolism"></p>
             </div>
           </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5 秒點燭靜心儀式遮罩 -->
+    <div
+      class="candle-ritual-overlay"
+      id="candle-ritual-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="candle-ritual-title"
+      hidden
+    >
+      <div class="candle-ritual-stage">
+        <div class="candle-breath-ring" aria-hidden="true"></div>
+        <div class="candle-ambient-glow" aria-hidden="true"></div>
+
+        <div class="candle-vessel" aria-hidden="true">
+          <div class="candle-flame-wrap">
+            <span class="flame-halo"></span>
+            <span class="flame-outer"></span>
+            <span class="flame-inner"></span>
+            <span class="flame-core"></span>
+          </div>
+          <span class="candle-wick"></span>
+          <span class="candle-wax-body">
+            <span class="candle-wax-drip"></span>
+          </span>
+          <span class="candle-brass-holder"></span>
+        </div>
+
+        <p class="editorial-kicker candle-kicker">SANCTUARY MEDITATION · 點燭靜心儀式</p>
+        <h2 id="candle-ritual-title" class="candle-title">點亮聖殿燭火，凝神定念</h2>
+        <p class="candle-breath-cue" id="candle-breath-cue">吸氣 4 秒……吐氣 4 秒……專注於心中的問題</p>
+        <p class="candle-question-echo" id="candle-question-echo" hidden></p>
+
+        <div class="candle-timer-row">
+          <span class="candle-countdown tabular-nums" id="candle-countdown">5</span>
+          <span class="candle-timer-unit">秒後進入三疊切牌儀式</span>
+        </div>
+
+        <div class="candle-progress-track" aria-hidden="true">
+          <div class="candle-progress-fill" id="candle-progress-fill"></div>
+        </div>
+
+        <div class="candle-actions">
+          <button type="button" class="btn-secondary btn-sm candle-skip-btn" id="skip-candle-btn">
+            跳過靜心，直接切牌
+          </button>
+          <button type="button" class="btn-ghost btn-sm candle-cancel-btn" id="cancel-candle-btn">
+            返回牌桌
+          </button>
         </div>
       </div>
     </div>
