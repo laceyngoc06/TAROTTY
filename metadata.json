@@ -1,0 +1,6 @@
+{
+  "name": "聖殿古卷塔羅室",
+  "description": "經典 78 張偉特塔羅牌陣、凱爾特十字深層解讀與四元素靈性能量分析的純靜態中文單頁應用。",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
