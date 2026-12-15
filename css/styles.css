@@ -574,7 +574,7 @@ button:active:not(:disabled) {
   padding: 0;
   border: 0;
   background: transparent;
-  perspective: 1000px;
+  perspective: 1150px;
   cursor: pointer;
 }
 
@@ -583,11 +583,25 @@ button:active:not(:disabled) {
   width: 100%;
   height: 100%;
   transform-style: preserve-3d;
-  transition: transform 420ms var(--ease-settle);
+  transition: transform 640ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tarot-flip-card:hover .tarot-flip-inner {
+  transform: translateY(-4px) rotateY(8deg);
 }
 
 .tarot-flip-card.is-flipped .tarot-flip-inner {
-  transform: rotateY(180deg);
+  transform: rotateX(var(--tilt-x, 0deg)) rotateY(calc(180deg + var(--tilt-y, 0deg)))
+    scale(var(--tilt-scale, 1));
+}
+
+.tarot-flip-card.is-flipped:hover .tarot-flip-inner {
+  transform: translateY(-4px) rotateX(var(--tilt-x, 0deg))
+    rotateY(calc(180deg + var(--tilt-y, 0deg))) scale(var(--tilt-scale, 1.02));
+}
+
+.tarot-flip-card.is-tilting .tarot-flip-inner {
+  transition: transform 80ms linear;
 }
 
 .tarot-face {
@@ -597,8 +611,19 @@ button:active:not(:disabled) {
   border-radius: var(--radius-md);
   overflow: hidden;
   border: 1px solid rgba(33, 28, 24, 0.28);
-  box-shadow: var(--shadow-subtle);
+  box-shadow: 0 8px 20px rgba(33, 28, 24, 0.14), 0 2px 6px rgba(33, 28, 24, 0.08);
   background-color: var(--surface-obsidian);
+  transition: box-shadow 360ms var(--ease-settle);
+}
+
+.tarot-flip-card:hover .tarot-face,
+.tarot-flip-card.is-flipped .tarot-face {
+  box-shadow: var(--shadow-x, 0px) var(--shadow-y, 18px) 36px rgba(33, 28, 24, 0.24),
+    0 6px 12px rgba(33, 28, 24, 0.12);
+}
+
+.tarot-flip-card.is-tilting .tarot-face {
+  transition: box-shadow 90ms linear;
 }
 
 .tarot-face img {
@@ -611,8 +636,59 @@ button:active:not(:disabled) {
   transform: rotateY(180deg);
 }
 
+.tarot-front img {
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 .tarot-front.is-reversed img {
   transform: rotate(180deg);
+}
+
+/* 金色箔面光澤與羊皮紙微紋層（Interactive Golden Foil Sheen） */
+.gold-foil-sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: var(--foil-opacity, 0);
+  transition: opacity 280ms var(--ease-settle);
+  z-index: 3;
+  background-image:
+    radial-gradient(
+      circle at var(--foil-x, 50%) var(--foil-y, 50%),
+      rgba(255, 236, 179, 0.48) 0%,
+      rgba(218, 173, 86, 0.22) 28%,
+      rgba(166, 120, 44, 0.06) 52%,
+      transparent 72%
+    ),
+    repeating-linear-gradient(
+      0deg,
+      rgba(255, 244, 214, 0.03) 0px,
+      rgba(255, 244, 214, 0.03) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+  mix-blend-mode: soft-light;
+  box-shadow: inset 0 0 0 1px rgba(246, 216, 146, 0.36);
+}
+
+.gold-foil-sheen::after {
+  content: '';
+  position: absolute;
+  inset: -25%;
+  background: linear-gradient(
+    var(--foil-angle, 118deg),
+    transparent 34%,
+    rgba(235, 192, 102, 0.12) 44%,
+    rgba(255, 246, 212, 0.38) 50%,
+    rgba(212, 162, 72, 0.14) 56%,
+    transparent 66%
+  );
+  transform: translate3d(
+    calc((var(--foil-px, 0.5) - 0.5) * 42%),
+    calc((var(--foil-py, 0.5) - 0.5) * 32%),
+    0
+  );
+  mix-blend-mode: screen;
 }
 
 .card-caption-note {
@@ -785,18 +861,32 @@ button:active:not(:disabled) {
 }
 
 .celtic-table-surface {
+  position: relative;
+  overflow: hidden;
   background-color: var(--surface-obsidian);
-  background-image: linear-gradient(rgba(20, 18, 16, 0.72), rgba(20, 18, 16, 0.78)),
+  background-image: linear-gradient(rgba(18, 15, 13, 0.68), rgba(16, 14, 12, 0.78)),
     url('../assets/images/celtic_cross_linen.jpg');
   background-size: cover;
   background-position: center;
-  border: 1px solid rgba(197, 155, 92, 0.28);
+  border: 1px solid rgba(197, 155, 92, 0.32);
   border-radius: var(--radius-lg);
   padding: 20px 22px 28px;
   color: var(--ink-on-dark);
+  box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.45);
+}
+
+.gold-dust-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
 }
 
 .table-status-bar {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -810,6 +900,8 @@ button:active:not(:disabled) {
 }
 
 .celtic-board {
+  position: relative;
+  z-index: 1;
   display: grid;
   grid-template-columns: 1fr 118px;
   gap: 24px;
@@ -888,7 +980,14 @@ button:active:not(:disabled) {
 
 .celtic-center-pair .slot-pos-2 .slot-card-btn {
   transform: rotate(90deg) scale(0.86);
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55);
+}
+
+.celtic-center-pair .slot-pos-2 .slot-card-btn:hover:not(:disabled) {
+  transform: rotate(90deg) scale(0.9) translateZ(8px);
+}
+
+.celtic-center-pair .slot-pos-2 .slot-face {
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.52), 0 4px 10px rgba(0, 0, 0, 0.35);
 }
 
 .celtic-center-pair .slot-pos-2 .slot-label {
@@ -904,32 +1003,122 @@ button:active:not(:disabled) {
   width: 88px;
   aspect-ratio: 825 / 1429;
   padding: 0;
-  border: 1px solid rgba(197, 155, 92, 0.35);
+  border: 0;
   border-radius: 6px;
-  background-color: rgba(255, 255, 255, 0.04);
-  overflow: hidden;
+  background: transparent;
+  perspective: 900px;
   cursor: pointer;
-  box-shadow: var(--shadow-card);
-  transition: transform 180ms var(--ease-settle), border-color 180ms var(--ease-settle);
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .slot-card-btn:hover:not(:disabled) {
+  transform: translateY(-4px) scale(1.03);
+}
+
+.slot-card-btn:active:not(:disabled) {
+  transform: translateY(-1px) scale(0.99);
+}
+
+.slot-flip-inner {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 640ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--flip-delay, 0ms);
+}
+
+.slot-card-btn.is-revealed .slot-flip-inner {
+  transform: rotateX(var(--tilt-x, 0deg)) rotateY(calc(180deg + var(--tilt-y, 0deg)))
+    scale(var(--tilt-scale, 1));
+}
+
+.slot-card-btn.is-revealed.is-tilting .slot-flip-inner {
+  transition: transform 80ms linear;
+}
+
+.slot-card-btn:not(.is-revealed):hover:not(:disabled) .slot-flip-inner {
+  transform: rotateY(12deg) scale(1.02);
+}
+
+.slot-face {
+  position: absolute;
+  inset: 0;
+  display: block;
+  backface-visibility: hidden;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid rgba(197, 155, 92, 0.36);
+  background-color: #1c1916;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.42), 0 2px 6px rgba(0, 0, 0, 0.28);
+  transition: box-shadow 380ms cubic-bezier(0.22, 1, 0.36, 1), border-color 240ms var(--ease-settle);
+}
+
+.slot-face-front {
+  transform: rotateY(180deg);
+}
+
+.slot-card-btn:hover:not(:disabled) .slot-face {
   border-color: var(--accent-bronze-light);
+  box-shadow: var(--shadow-x, 0px) var(--shadow-y, 18px) 34px rgba(0, 0, 0, 0.6),
+    0 6px 14px rgba(212, 168, 83, 0.22);
 }
 
-.slot-card-btn.is-selected {
+.slot-card-btn.is-tilting .slot-face {
+  transition: box-shadow 90ms linear, border-color 200ms var(--ease-settle);
+}
+
+.slot-card-btn.is-revealed .slot-face-front {
+  box-shadow: 0 14px 28px rgba(0, 0, 0, 0.5), 0 4px 10px rgba(0, 0, 0, 0.3);
+}
+
+.slot-card-btn.is-selected .slot-face {
   border: 2px solid #e4ba75;
+  box-shadow: var(--shadow-x, 0px) var(--shadow-y, 18px) 36px rgba(0, 0, 0, 0.64),
+    0 0 0 3px rgba(228, 186, 117, 0.26);
 }
 
-.slot-card-btn img {
+.slot-face img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 250ms var(--ease-settle);
+  transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.slot-card-btn.is-reversed img {
+.slot-face-front.is-reversed img {
   transform: rotate(180deg);
+}
+
+.slot-card-btn.is-just-revealed .slot-flip-inner {
+  animation: slotFlipLift 640ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes slotFlipLift {
+  0% {
+    transform: rotateY(0deg) scale(1);
+  }
+  45% {
+    transform: rotateY(92deg) scale(1.08) translateZ(18px);
+  }
+  100% {
+    transform: rotateY(180deg) scale(1);
+  }
+}
+
+.single-slot-detail.is-entering {
+  animation: scrollPanelFade 260ms var(--ease-settle);
+}
+
+@keyframes scrollPanelFade {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .slot-empty-placeholder {
@@ -1291,21 +1480,43 @@ button:active:not(:disabled) {
   border: 1px solid var(--border-hairline);
   border-radius: var(--radius-md);
   cursor: pointer;
-  transition: transform 180ms var(--ease-settle), border-color 180ms var(--ease-settle);
+  perspective: 900px;
+  box-shadow: 0 2px 8px rgba(33, 28, 24, 0.04);
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 220ms var(--ease-settle);
 }
 
 .archive-card:hover {
-  transform: translateY(-2px);
+  transform: translateY(-5px);
   border-color: var(--accent-bronze);
+  box-shadow: 0 16px 32px rgba(33, 28, 24, 0.13), 0 4px 10px rgba(33, 28, 24, 0.06);
+}
+
+.archive-card:active {
+  transform: translateY(-2px) scale(0.985);
 }
 
 .archive-card-media {
+  position: relative;
   width: 100%;
   aspect-ratio: 825 / 1429;
   border-radius: 5px;
   overflow: hidden;
   background-color: var(--bg-canvas-deep);
   margin-bottom: 10px;
+  box-shadow: 0 4px 10px rgba(33, 28, 24, 0.08);
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.archive-card:hover .archive-card-media {
+  transform: rotateX(var(--tilt-x, 3deg)) rotateY(var(--tilt-y, -5deg)) scale(1.02);
+  box-shadow: var(--shadow-x, 0px) var(--shadow-y, 14px) 26px rgba(33, 28, 24, 0.22);
+}
+
+.archive-card.is-tilting .archive-card-media {
+  transition: transform 80ms linear, box-shadow 90ms linear;
 }
 
 .archive-card-media img {
@@ -1334,10 +1545,17 @@ button:active:not(:disabled) {
   inset: 0;
   z-index: 150;
   background-color: rgba(24, 22, 20, 0.72);
+  backdrop-filter: blur(4px);
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 20px;
+  opacity: 0;
+  transition: opacity 240ms var(--ease-settle);
+}
+
+.modal-backdrop.is-open {
+  opacity: 1;
 }
 
 .modal-backdrop[hidden] {
@@ -1353,6 +1571,13 @@ button:active:not(:disabled) {
   border: 1px solid var(--border-hairline);
   border-radius: var(--radius-lg);
   padding: 24px 28px 30px;
+  box-shadow: 0 28px 64px rgba(15, 12, 10, 0.42);
+  transform: translateY(14px) scale(0.98);
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.modal-backdrop.is-open .card-modal {
+  transform: translateY(0) scale(1);
 }
 
 .modal-topbar {
@@ -1389,19 +1614,91 @@ button:active:not(:disabled) {
   width: 100%;
   max-width: 240px;
   aspect-ratio: 825 / 1429;
-  border-radius: var(--radius-md);
-  overflow: hidden;
-  border: 1px solid var(--border-hairline);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  perspective: 1250px;
+  cursor: pointer;
 }
 
-.modal-card-frame img {
+.modal-flip-inner {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 680ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.modal-card-frame:hover .modal-flip-inner {
+  transform: translateY(-3px) rotateY(8deg);
+}
+
+.modal-card-frame.is-flipped .modal-flip-inner {
+  transform: rotateX(var(--tilt-x, 0deg)) rotateY(calc(180deg + var(--tilt-y, 0deg)))
+    scale(var(--tilt-scale, 1));
+}
+
+.modal-card-frame.is-flipped:hover .modal-flip-inner {
+  transform: translateY(-3px) rotateX(var(--tilt-x, 0deg))
+    rotateY(calc(180deg + var(--tilt-y, 0deg))) scale(var(--tilt-scale, 1.02));
+}
+
+.modal-card-frame.is-tilting .modal-flip-inner {
+  transition: transform 80ms linear;
+}
+
+.modal-card-frame.is-stepping .modal-flip-inner {
+  animation: modalCardSwap 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes modalCardSwap {
+  0% {
+    transform: rotateY(180deg) scale(1);
+  }
+  45% {
+    transform: rotateY(270deg) scale(1.05);
+  }
+  100% {
+    transform: rotateY(540deg) scale(1);
+  }
+}
+
+.modal-face {
+  position: absolute;
+  inset: 0;
+  display: block;
+  backface-visibility: hidden;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1px solid rgba(33, 28, 24, 0.24);
+  background-color: var(--surface-obsidian);
+  box-shadow: 0 10px 24px rgba(33, 28, 24, 0.16), 0 3px 8px rgba(33, 28, 24, 0.08);
+  transition: box-shadow 380ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.modal-card-frame:hover .modal-face,
+.modal-card-frame.is-flipped .modal-face {
+  box-shadow: var(--shadow-x, 0px) var(--shadow-y, 22px) 44px rgba(33, 28, 24, 0.26),
+    0 8px 16px rgba(33, 28, 24, 0.12);
+}
+
+.modal-card-frame.is-tilting .modal-face {
+  transition: box-shadow 90ms linear;
+}
+
+.modal-face-front {
+  transform: rotateY(180deg);
+}
+
+.modal-face img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 280ms var(--ease-settle);
+  transition: transform 460ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.modal-card-frame.is-reversed img {
+.modal-face-front.is-reversed img {
   transform: rotate(180deg);
 }
 
@@ -1549,5 +1846,10 @@ button:active:not(:disabled) {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  .gold-dust-canvas,
+  .gold-foil-sheen {
+    display: none !important;
   }
 }

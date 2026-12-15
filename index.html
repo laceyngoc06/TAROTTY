@@ -152,6 +152,7 @@
                         id="daily-card-img"
                         referrerpolicy="no-referrer"
                       />
+                      <span class="gold-foil-sheen" aria-hidden="true"></span>
                     </div>
                   </div>
                 </button>
@@ -254,6 +255,7 @@
           <div class="celtic-workspace">
             <!-- 左側：深色亞麻占卜桌 -->
             <div class="celtic-table-surface" id="celtic-table-surface">
+              <canvas class="gold-dust-canvas" id="gold-dust-canvas" aria-hidden="true"></canvas>
               <div class="table-status-bar">
                 <span id="celtic-progress-text" class="tabular-nums">尚未抽牌 · 請點擊「洗牌並抽十張」展開牌陣</span>
                 <span class="table-legend-text">位置 II 橫跨於位置 I 之上 · 點擊任一牌位即可翻牌或檢視解讀</span>
@@ -444,9 +446,27 @@
 
         <div class="modal-body-grid">
           <div class="modal-image-col">
-            <div class="modal-card-frame" id="modal-card-frame">
-              <img src="" alt="" id="modal-card-img" referrerpolicy="no-referrer" />
-            </div>
+            <button
+              type="button"
+              class="modal-card-frame"
+              id="modal-card-frame"
+              aria-label="點擊翻轉檢視塔羅牌正反面"
+            >
+              <span class="modal-flip-inner" id="modal-flip-inner">
+                <span class="modal-face modal-face-back">
+                  <img
+                    src="./assets/cards/back_roses_lilies.jpg"
+                    alt="1909 玫瑰與百合經典塔羅牌背"
+                    referrerpolicy="no-referrer"
+                  />
+                </span>
+                <span class="modal-face modal-face-front" id="modal-face-front">
+                  <img src="" alt="" id="modal-card-img" referrerpolicy="no-referrer" />
+                  <span class="gold-foil-sheen" aria-hidden="true"></span>
+                </span>
+              </span>
+            </button>
+            <p class="card-caption-note" id="modal-flip-hint">點擊牌面可翻轉檢視 1909 玫瑰百合牌背</p>
             <button type="button" class="btn-secondary btn-sm modal-flip-btn" id="modal-orientation-btn">
               預覽逆位旋轉
             </button>

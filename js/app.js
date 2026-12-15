@@ -46,7 +46,8 @@
       query: '',
       filteredCards: DECK.slice(),
       modalCardId: null,
-      modalReversed: false
+      modalReversed: false,
+      modalFlipped: true
     },
     journal: []
   };
@@ -164,6 +165,10 @@
       renderElementsView();
     } else if (target === 'sanctuary') {
       renderJournal();
+    } else if (target === 'celtic-cross') {
+      if (typeof window.__resumeGoldDustCanvas === 'function') {
+        requestAnimationFrame(window.__resumeGoldDustCanvas);
+      }
     }
 
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -268,7 +273,7 @@
     state.celtic.activeTab = 'single';
     state.celtic.savedCurrent = false;
 
-    renderCelticBoard();
+    renderCelticBoard({ forceRebuild: true });
     renderCelticScrollPanel();
     syncCelticButtons();
   }
@@ -279,7 +284,7 @@
     state.celtic.activeTab = 'single';
     state.celtic.savedCurrent = false;
 
-    renderCelticBoard();
+    renderCelticBoard({ forceRebuild: true });
     renderCelticScrollPanel();
     syncCelticButtons();
   }
@@ -291,20 +296,24 @@
     if (!nextUnrevealed) return;
     nextUnrevealed.revealed = true;
     state.celtic.selectedPos = nextUnrevealed.position.index;
-    renderCelticBoard();
+    renderCelticBoard({ justRevealedPositions: [nextUnrevealed.position.index] });
     renderCelticScrollPanel();
     syncCelticButtons();
   }
 
   function revealAllSlots() {
     if (!state.celtic.slots.length) return;
+    const newlyRevealed = [];
     state.celtic.slots.forEach(function (s) {
-      s.revealed = true;
+      if (!s.revealed) {
+        s.revealed = true;
+        newlyRevealed.push(s.position.index);
+      }
     });
     if (!state.celtic.selectedPos) {
       state.celtic.selectedPos = 1;
     }
-    renderCelticBoard();
+    renderCelticBoard({ justRevealedPositions: newlyRevealed, stagger: true });
     renderCelticScrollPanel();
     syncCelticButtons();
   }
@@ -316,12 +325,14 @@
     });
     if (!slot) return;
 
+    const newlyRevealed = [];
     if (!slot.revealed) {
       slot.revealed = true;
+      newlyRevealed.push(posIndex);
     }
     state.celtic.selectedPos = posIndex;
     state.celtic.activeTab = 'single';
-    renderCelticBoard();
+    renderCelticBoard({ justRevealedPositions: newlyRevealed });
     renderCelticScrollPanel();
     syncCelticButtons();
   }
@@ -353,7 +364,11 @@
     }
   }
 
-  function renderCelticBoard() {
+  function renderCelticBoard(options) {
+    const opts = options || {};
+    const justRevealed = Array.isArray(opts.justRevealedPositions) ? opts.justRevealedPositions : [];
+    const stagger = !!opts.stagger;
+
     POSITIONS.forEach(function (pos) {
       const container = document.querySelector('.slot-pos-' + pos.index);
       if (!container) return;
@@ -379,42 +394,78 @@
         return;
       }
 
+      const existingBtn = container.querySelector('[data-slot-trigger]');
       const isSelected = state.celtic.selectedPos === pos.index;
-      const btnClasses = ['slot-card-btn'];
-      if (isSelected) btnClasses.push('is-selected');
-      if (slot.revealed && slot.isReversed) btnClasses.push('is-reversed');
-
-      const imgSrc = slot.revealed ? slot.card.image : CARD_BACK;
-      const imgAlt = slot.revealed
-        ? pos.title + '：' + slot.card.nameZh + (slot.isReversed ? '（逆位）' : '（正位）')
-        : pos.title + '（未翻開牌背）';
-
       const statusMeta = slot.revealed
         ? slot.card.nameZh + ' · ' + (slot.isReversed ? '逆位' : '正位')
         : pos.title;
+      const ariaLabel = pos.code + ' ' + pos.title + ' — ' + statusMeta;
 
-      container.innerHTML =
-        '<button type="button" class="' +
-        btnClasses.join(' ') +
-        '" data-slot-trigger="' +
-        pos.index +
-        '" aria-label="' +
-        escapeHtml(pos.code + ' ' + pos.title + ' — ' + statusMeta) +
-        '">' +
-        '<img src="' +
-        escapeHtml(imgSrc) +
-        '" alt="' +
-        escapeHtml(imgAlt) +
-        '" referrerpolicy="no-referrer" />' +
-        '</button>' +
-        '<span class="slot-label"><strong>' +
-        escapeHtml(pos.code) +
-        '</strong> ' +
-        escapeHtml(statusMeta) +
-        '</span>';
+      if (opts.forceRebuild || !existingBtn) {
+        container.innerHTML =
+          '<button type="button" class="slot-card-btn" data-slot-trigger="' +
+          pos.index +
+          '" aria-label="' +
+          escapeHtml(ariaLabel) +
+          '">' +
+          '  <span class="slot-flip-inner">' +
+          '    <span class="slot-face slot-face-back">' +
+          '      <img src="' +
+          escapeHtml(CARD_BACK) +
+          '" alt="' +
+          escapeHtml(pos.title + '（未翻開牌背）') +
+          '" referrerpolicy="no-referrer" />' +
+          '    </span>' +
+          '    <span class="slot-face slot-face-front ' +
+          (slot.isReversed ? 'is-reversed' : '') +
+          '">' +
+          '      <img src="' +
+          escapeHtml(slot.card.image) +
+          '" alt="' +
+          escapeHtml(pos.title + '：' + slot.card.nameZh + (slot.isReversed ? '（逆位）' : '（正位）')) +
+          '" referrerpolicy="no-referrer" />' +
+          '      <span class="gold-foil-sheen" aria-hidden="true"></span>' +
+          '    </span>' +
+          '  </span>' +
+          '</button>' +
+          '<span class="slot-label"><strong>' +
+          escapeHtml(pos.code) +
+          '</strong> ' +
+          escapeHtml(statusMeta) +
+          '</span>';
 
-      const imgEl = container.querySelector('img');
-      handleImageFallback(imgEl, slot.revealed ? slot.card.nameZh : pos.code);
+        const imgs = container.querySelectorAll('img');
+        if (imgs[0]) handleImageFallback(imgs[0], pos.code);
+        if (imgs[1]) handleImageFallback(imgs[1], slot.card.nameZh);
+      }
+
+      const cardBtn = container.querySelector('[data-slot-trigger]');
+      const labelEl = container.querySelector('.slot-label');
+      if (!cardBtn) return;
+
+      cardBtn.setAttribute('aria-label', ariaLabel);
+      cardBtn.classList.toggle('is-selected', isSelected);
+
+      if (justRevealed.indexOf(pos.index) !== -1) {
+        const orderIndex = justRevealed.indexOf(pos.index);
+        cardBtn.style.setProperty('--flip-delay', stagger ? orderIndex * 45 + 'ms' : '0ms');
+        cardBtn.classList.remove('is-just-revealed');
+        void cardBtn.offsetWidth;
+        cardBtn.classList.add('is-revealed');
+        if (!stagger) {
+          cardBtn.classList.add('is-just-revealed');
+          setTimeout(function () {
+            cardBtn.classList.remove('is-just-revealed');
+          }, 680);
+        }
+      } else {
+        cardBtn.style.setProperty('--flip-delay', '0ms');
+        cardBtn.classList.toggle('is-revealed', !!slot.revealed);
+      }
+
+      if (labelEl) {
+        labelEl.innerHTML = '<strong>' + escapeHtml(pos.code) + '</strong> ' + escapeHtml(statusMeta);
+      }
     });
   }
 
@@ -524,6 +575,9 @@
 
       const thumbImg = detailBox.querySelector('img');
       handleImageFallback(thumbImg, card.nameZh);
+      detailBox.classList.remove('is-entering');
+      void detailBox.offsetWidth;
+      detailBox.classList.add('is-entering');
     }
 
     renderHolisticSynthesis();
@@ -741,7 +795,7 @@
     state.celtic.savedCurrent = true;
 
     navigateTo('celtic-cross');
-    renderCelticBoard();
+    renderCelticBoard({ forceRebuild: true });
     renderCelticScrollPanel();
     syncCelticButtons();
   }
@@ -1173,6 +1227,7 @@
           '" alt="' +
           escapeHtml(card.nameZh + '（' + card.nameEn + '）') +
           '" loading="lazy" referrerpolicy="no-referrer" />' +
+          '    <span class="gold-foil-sheen" aria-hidden="true"></span>' +
           '  </div>' +
           '  <h3 class="archive-card-title">' +
           escapeHtml(card.numeral + '. ' + card.nameZh) +
@@ -1197,17 +1252,30 @@
 
     state.archive.modalCardId = card.id;
     state.archive.modalReversed = false;
+    state.archive.modalFlipped = false;
     renderCardModal();
 
     const backdrop = document.getElementById('card-modal-backdrop');
     backdrop.hidden = false;
+    requestAnimationFrame(function () {
+      backdrop.classList.add('is-open');
+      requestAnimationFrame(function () {
+        state.archive.modalFlipped = true;
+        renderCardModal();
+      });
+    });
     document.getElementById('modal-close-btn').focus();
   }
 
   function closeCardModal() {
     const backdrop = document.getElementById('card-modal-backdrop');
-    backdrop.hidden = true;
+    backdrop.classList.remove('is-open');
     state.archive.modalCardId = null;
+    setTimeout(function () {
+      if (!state.archive.modalCardId) {
+        backdrop.hidden = true;
+      }
+    }, 240);
   }
 
   function stepCardModal(delta) {
@@ -1219,6 +1287,17 @@
     const nextIdx = (baseIdx + delta + list.length) % list.length;
     state.archive.modalCardId = list[nextIdx].id;
     state.archive.modalReversed = false;
+    state.archive.modalFlipped = true;
+
+    const frame = document.getElementById('modal-card-frame');
+    if (frame) {
+      frame.classList.remove('is-stepping');
+      void frame.offsetWidth;
+      frame.classList.add('is-stepping');
+      setTimeout(function () {
+        frame.classList.remove('is-stepping');
+      }, 540);
+    }
     renderCardModal();
   }
 
@@ -1230,11 +1309,22 @@
       card.suitZh + ' · ' + card.elementZh + '元素 · ' + card.astrology;
 
     const frame = document.getElementById('modal-card-frame');
+    const frontFace = document.getElementById('modal-face-front');
     const img = document.getElementById('modal-card-img');
+    const flipHint = document.getElementById('modal-flip-hint');
+
     img.src = card.image;
     img.alt = card.nameZh + '（' + card.nameEn + '）';
     handleImageFallback(img, card.nameZh);
-    frame.classList.toggle('is-reversed', state.archive.modalReversed);
+
+    frame.classList.toggle('is-flipped', !!state.archive.modalFlipped);
+    frontFace.classList.toggle('is-reversed', !!state.archive.modalReversed);
+
+    if (flipHint) {
+      flipHint.textContent = state.archive.modalFlipped
+        ? '點擊牌面可翻轉檢視 1909 玫瑰百合牌背'
+        : '點擊牌背可翻開檢視牌面圖像';
+    }
 
     const orientBtn = document.getElementById('modal-orientation-btn');
     orientBtn.textContent = state.archive.modalReversed ? '恢復正位檢視' : '預覽逆位旋轉';
@@ -1402,6 +1492,11 @@
     });
 
     // 典藏彈窗控制
+    document.getElementById('modal-card-frame').addEventListener('click', function () {
+      if (!state.archive.modalCardId) return;
+      state.archive.modalFlipped = !state.archive.modalFlipped;
+      renderCardModal();
+    });
     document.getElementById('modal-close-btn').addEventListener('click', closeCardModal);
     document.getElementById('modal-prev-btn').addEventListener('click', function () {
       stepCardModal(-1);
@@ -1411,6 +1506,9 @@
     });
     document.getElementById('modal-orientation-btn').addEventListener('click', function () {
       state.archive.modalReversed = !state.archive.modalReversed;
+      if (!state.archive.modalFlipped) {
+        state.archive.modalFlipped = true;
+      }
       renderCardModal();
     });
     document.getElementById('card-modal-backdrop').addEventListener('click', function (e) {
@@ -1432,6 +1530,320 @@
     });
   }
 
+  /* ==================== 3D 傾斜與金色箔面光澤（Golden Foil Sheen） ==================== */
+  function updateCardFoilAndTilt(el, clientX, clientY, options) {
+    if (!el) return;
+    const opts = options || {};
+    const rect = el.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+
+    const rawPx = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+    const rawPy = Math.max(0, Math.min(1, (clientY - rect.top) / rect.height));
+    const maxTilt = opts.maxTilt || 12;
+
+    let nx = (rawPx - 0.5) * 2;
+    let ny = (rawPy - 0.5) * 2;
+    let foilX = rawPx;
+    let foilY = rawPy;
+
+    if (opts.isRotated90) {
+      // 位置 II 橫跨牌為順時針 90 度：螢幕 X 對應牌面局部 Y，螢幕 Y 對應局部 -X
+      const localNx = ny;
+      const localNy = -nx;
+      nx = localNx;
+      ny = localNy;
+      foilX = (localNx + 1) * 0.5;
+      foilY = (localNy + 1) * 0.5;
+    }
+
+    if (opts.isMirroredX) {
+      // 已翻面 rotateY(180deg) 時，正面層水平座標呈鏡像對映
+      foilX = 1 - foilX;
+    }
+
+    const tiltX = (-ny * maxTilt).toFixed(2) + 'deg';
+    const tiltY = (nx * maxTilt).toFixed(2) + 'deg';
+    const shadowX = (-nx * 14).toFixed(1) + 'px';
+    const shadowY = (-ny * 10 + 18).toFixed(1) + 'px';
+    const foilAngle = (118 + nx * 26).toFixed(1) + 'deg';
+
+    el.classList.add('is-tilting');
+    el.style.setProperty('--tilt-x', tiltX);
+    el.style.setProperty('--tilt-y', tiltY);
+    el.style.setProperty('--tilt-scale', opts.scale ? String(opts.scale) : '1.04');
+    el.style.setProperty('--shadow-x', shadowX);
+    el.style.setProperty('--shadow-y', shadowY);
+    el.style.setProperty('--foil-x', (foilX * 100).toFixed(1) + '%');
+    el.style.setProperty('--foil-y', (foilY * 100).toFixed(1) + '%');
+    el.style.setProperty('--foil-px', foilX.toFixed(3));
+    el.style.setProperty('--foil-py', foilY.toFixed(3));
+    el.style.setProperty('--foil-angle', foilAngle);
+    el.style.setProperty('--foil-opacity', '1');
+  }
+
+  function resetCardFoilAndTilt(el) {
+    if (!el) return;
+    el.classList.remove('is-tilting');
+    el.style.removeProperty('--tilt-x');
+    el.style.removeProperty('--tilt-y');
+    el.style.removeProperty('--tilt-scale');
+    el.style.removeProperty('--shadow-x');
+    el.style.removeProperty('--shadow-y');
+    el.style.setProperty('--foil-opacity', '0');
+  }
+
+  function bindInteractiveFoilTilt() {
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      return;
+    }
+
+    // 1. 凱爾特十字已翻開卡牌
+    const celticBoard = document.getElementById('celtic-board');
+    let activeSlotBtn = null;
+    if (celticBoard) {
+      celticBoard.addEventListener('pointermove', function (e) {
+        const slotBtn = e.target.closest('.slot-card-btn.is-revealed');
+        if (activeSlotBtn && activeSlotBtn !== slotBtn) {
+          resetCardFoilAndTilt(activeSlotBtn);
+        }
+        activeSlotBtn = slotBtn;
+        if (!slotBtn) return;
+        const isPos2 = slotBtn.getAttribute('data-slot-trigger') === '2';
+        updateCardFoilAndTilt(slotBtn, e.clientX, e.clientY, {
+          maxTilt: 13,
+          scale: 1.05,
+          isMirroredX: true,
+          isRotated90: isPos2
+        });
+      });
+
+      celticBoard.addEventListener('pointerleave', function () {
+        if (activeSlotBtn) {
+          resetCardFoilAndTilt(activeSlotBtn);
+          activeSlotBtn = null;
+        }
+      });
+    }
+
+    // 2. 今日神諭翻開後卡牌
+    const dailyBtn = document.getElementById('daily-card-trigger');
+    if (dailyBtn) {
+      dailyBtn.addEventListener('pointermove', function (e) {
+        if (!dailyBtn.classList.contains('is-flipped')) return;
+        updateCardFoilAndTilt(dailyBtn, e.clientX, e.clientY, {
+          maxTilt: 10,
+          scale: 1.02,
+          isMirroredX: true
+        });
+      });
+      dailyBtn.addEventListener('pointerleave', function () {
+        resetCardFoilAndTilt(dailyBtn);
+      });
+    }
+
+    // 3. 七十八卷典藏彈窗牌面
+    const modalFrame = document.getElementById('modal-card-frame');
+    if (modalFrame) {
+      modalFrame.addEventListener('pointermove', function (e) {
+        if (!modalFrame.classList.contains('is-flipped')) return;
+        updateCardFoilAndTilt(modalFrame, e.clientX, e.clientY, {
+          maxTilt: 11,
+          scale: 1.02,
+          isMirroredX: true
+        });
+      });
+      modalFrame.addEventListener('pointerleave', function () {
+        resetCardFoilAndTilt(modalFrame);
+      });
+    }
+
+    // 4. 七十八卷典藏網格卡片
+    const archiveGrid = document.getElementById('archive-grid');
+    let activeArchiveCard = null;
+    if (archiveGrid) {
+      archiveGrid.addEventListener('pointermove', function (e) {
+        const cardBtn = e.target.closest('.archive-card');
+        if (activeArchiveCard && activeArchiveCard !== cardBtn) {
+          resetCardFoilAndTilt(activeArchiveCard);
+        }
+        activeArchiveCard = cardBtn;
+        if (!cardBtn) return;
+        updateCardFoilAndTilt(cardBtn, e.clientX, e.clientY, {
+          maxTilt: 8,
+          scale: 1.02,
+          isMirroredX: false
+        });
+      });
+      archiveGrid.addEventListener('pointerleave', function () {
+        if (activeArchiveCard) {
+          resetCardFoilAndTilt(activeArchiveCard);
+          activeArchiveCard = null;
+        }
+      });
+    }
+  }
+
+  /* ==================== 絲絨桌布飄浮金粉粒子 Canvas ==================== */
+  function initGoldDustParticles() {
+    const canvas = document.getElementById('gold-dust-canvas');
+    const surface = document.getElementById('celtic-table-surface');
+    if (!canvas || !surface) return;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      return;
+    }
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    let width = 0;
+    let height = 0;
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let rafId = null;
+    let particles = [];
+    const pointer = { x: -999, y: -999, active: false };
+
+    const palette = [
+      '248, 224, 152',
+      '226, 184, 96',
+      '255, 240, 194',
+      '197, 155, 92'
+    ];
+
+    function createParticle(randomY) {
+      const r = 0.7 + Math.random() * 1.9;
+      return {
+        x: Math.random() * width,
+        y: randomY ? Math.random() * height : height + 10 + Math.random() * 30,
+        r: r,
+        vy: -(0.16 + Math.random() * 0.34),
+        vx: (Math.random() - 0.5) * 0.14,
+        phase: Math.random() * Math.PI * 2,
+        phaseSpeed: 0.012 + Math.random() * 0.022,
+        swayAmp: 0.18 + Math.random() * 0.35,
+        baseAlpha: 0.24 + Math.random() * 0.56,
+        rgb: palette[Math.floor(Math.random() * palette.length)]
+      };
+    }
+
+    function resizeCanvas() {
+      const rect = surface.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      width = rect.width;
+      height = rect.height;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const targetCount = Math.max(36, Math.min(64, Math.round((width * height) / 9500)));
+      if (particles.length === 0) {
+        for (let i = 0; i < targetCount; i++) {
+          particles.push(createParticle(true));
+        }
+      } else if (particles.length < targetCount) {
+        while (particles.length < targetCount) {
+          particles.push(createParticle(true));
+        }
+      } else if (particles.length > targetCount) {
+        particles = particles.slice(0, targetCount);
+      }
+    }
+
+    function tick() {
+      if (state.route !== 'celtic-cross' || document.hidden) {
+        rafId = null;
+        return;
+      }
+
+      if (!width || !height) {
+        resizeCanvas();
+      }
+
+      ctx.clearRect(0, 0, width, height);
+
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        p.phase += p.phaseSpeed;
+        const sway = Math.sin(p.phase) * p.swayAmp;
+
+        if (pointer.active) {
+          const dx = p.x - pointer.x;
+          const dy = p.y - pointer.y;
+          const distSq = dx * dx + dy * dy;
+          if (distSq > 1 && distSq < 12000) {
+            const dist = Math.sqrt(distSq);
+            const push = ((110 - dist) / 110) * 0.32;
+            p.x += (dx / dist) * push;
+            p.y += (dy / dist) * push;
+          }
+        }
+
+        p.x += p.vx + sway * 0.35;
+        p.y += p.vy;
+
+        if (p.y < -12) {
+          particles[i] = createParticle(false);
+          continue;
+        }
+        if (p.x < -12) p.x = width + 8;
+        if (p.x > width + 12) p.x = -8;
+
+        const twinkle = 0.55 + 0.45 * Math.sin(p.phase * 1.4);
+        const alpha = p.baseAlpha * twinkle;
+
+        const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 3.4);
+        grad.addColorStop(0, 'rgba(' + p.rgb + ', ' + alpha.toFixed(3) + ')');
+        grad.addColorStop(0.45, 'rgba(' + p.rgb + ', ' + (alpha * 0.42).toFixed(3) + ')');
+        grad.addColorStop(1, 'rgba(' + p.rgb + ', 0)');
+
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r * 3.4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      rafId = requestAnimationFrame(tick);
+    }
+
+    function startOrResume() {
+      resizeCanvas();
+      if (!rafId && state.route === 'celtic-cross' && !document.hidden) {
+        rafId = requestAnimationFrame(tick);
+      }
+    }
+
+    window.__resumeGoldDustCanvas = startOrResume;
+
+    if (typeof ResizeObserver === 'function') {
+      const ro = new ResizeObserver(function () {
+        if (state.route === 'celtic-cross') {
+          resizeCanvas();
+        }
+      });
+      ro.observe(surface);
+    }
+    window.addEventListener('resize', resizeCanvas);
+
+    surface.addEventListener('pointermove', function (e) {
+      const rect = surface.getBoundingClientRect();
+      pointer.x = e.clientX - rect.left;
+      pointer.y = e.clientY - rect.top;
+      pointer.active = true;
+    });
+
+    surface.addEventListener('pointerleave', function () {
+      pointer.active = false;
+    });
+
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden && state.route === 'celtic-cross') {
+        startOrResume();
+      }
+    });
+
+    startOrResume();
+  }
+
   function bootstrap() {
     state.journal = loadJournal();
     initPositionDirectory();
@@ -1443,6 +1855,8 @@
     filterArchiveDeck();
     renderElementsView();
     bindEvents();
+    bindInteractiveFoilTilt();
+    initGoldDustParticles();
     syncRouteFromHash();
   }
 
